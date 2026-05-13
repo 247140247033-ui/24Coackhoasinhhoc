@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Sinh Viên - Fitness Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                        'pulse-subtle': 'pulseSubtle 2s infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseSubtle: {
+                            '0%, 100%': { opacity: 1 },
+                            '50%': { opacity: 0.8 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #f1f5f9; color: #334155; }
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        /* Glassmorphism Navigation */
+        .tab-nav-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 6px;
+            border-radius: 9999px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn-modern {
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .tab-btn-modern.active {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Exercise Design */
+        .exercise-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .exercise-card:last-child { border-bottom: none; }
+        
+        .img-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .exercise-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .rep-pill {
+            display: inline-block;
+            margin-top: 4px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 2px 12px;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 1px solid #dbeafe;
+        }
+
+        .weight-btn.active { background: #0f172a; color: white; border-color: #0f172a; }
+
+        /* Video Card Styling */
+        .video-card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px -5px rgba(0,0,0,0.1);
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-8 antialiased">
+
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- HEADER -->
+        <div class="relative bg-slate-900 rounded-[2.5rem] shadow-2xl p-8 mb-8 text-center overflow-hidden animate-fade-in-up">
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-600 rounded-full mix-blend-screen filter blur-[100px] opacity-40"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-400 rounded-full mix-blend-screen filter blur-[100px] opacity-30"></div>
+            
+            <div class="relative z-10">
+                <h1 class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 font-extrabold text-4xl md:text-5xl uppercase tracking-tighter font-poppins mb-2">
+                    COACH SINH VIÊN
+                </h1>
+                <p class="text-slate-400 text-xs md:text-sm font-medium tracking-[0.2em] uppercase">Tham khảo của Coach Tuấn Hamez</p>
+            </div>
+        </div>
+
+        <!-- NAVIGATION & CONTACT -->
+        <div class="flex flex-col items-center mb-8 gap-6 animate-fade-in-up" style="animation-delay: 0.1s;">
+            <!-- Tabs Pill (Đã bổ sung Video Hướng Dẫn) -->
+            <div class="tab-nav-container flex space-x-1 md:space-x-2">
+                <button id="btn-workout" onclick="switchTab('workout')" class="tab-btn-modern active">
+                    <i class="fa-solid fa-bolt text-xs md:text-sm"></i><span class="hidden md:inline">Lịch Tập</span><span class="md:hidden">Tập</span>
+                </button>
+                <button id="btn-diet" onclick="switchTab('diet')" class="tab-btn-modern">
+                    <i class="fa-solid fa-utensils text-xs md:text-sm"></i><span class="hidden md:inline">Chế Độ Ăn</span><span class="md:hidden">Ăn</span>
+                </button>
+                <button id="btn-video" onclick="switchTab('video')" class="tab-btn-modern">
+                    <i class="fa-solid fa-play text-xs md:text-sm"></i><span class="hidden md:inline">Video Hướng Dẫn</span><span class="md:hidden">Video</span>
+                </button>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 bg-white/60 p-4 rounded-3xl border border-white shadow-sm">
+                <div class="flex items-center gap-3 px-4 py-2 bg-white rounded-2xl shadow-sm border border-slate-100">
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-md"><i class="fa-solid fa-user-shield text-sm"></i></div>
+                    <div><p class="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">Admin</p><p class="text-sm font-bold text-slate-800">Nguyễn Tiến Thành</p></div>
+                </div>
+                <div class="flex items-center gap-3 px-4 py-2 bg-white rounded-2xl shadow-sm border border-slate-100">
+                    <div class="w-10 h-10 bg-cyan-500 text-white rounded-full flex items-center justify-center shadow-md"><i class="fa-solid fa-dumbbell text-sm"></i></div>
+                    <div><p class="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">Coach</p><p class="text-sm font-bold text-slate-800">Bùi Vũ Duy</p></div>
+                </div>
+                <a href="tel:0819161835" class="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl shadow-lg hover:shadow-orange-200 transition-all transform hover:-translate-y-1">
+                    <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center animate-pulse"><i class="fa-solid fa-phone-volume text-sm"></i></div>
+                    <div><p class="text-[10px] text-white/70 uppercase font-bold tracking-tighter">Hotline (Call/Zalo)</p><p class="text-sm font-extrabold">0819 161 835</p></div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ==================== TAB LỊCH TẬP ==================== -->
+        <div id="workout" class="tab-content block">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- THỨ 2 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 2</h3>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Upper Body</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Ngực - Vai - Tay</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Smith Incline Press</p><span class="rep-pill">3 set x 8-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Smith Flat Press</p><span class="rep-pill">3 set x 8-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1581009146145-b5ef03a7403f?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Low Cable Chest Fly</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Shoulder Press</p><span class="rep-pill">3 set x 6-10</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1590239926044-245864319f07?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Lateral Raise</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1581009137042-c552e485697a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Biceps Curl</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1626500155551-5ee4f377b0ec?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Cable Push Down</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                    </div>
+                </div>
+
+                <!-- THỨ 3 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 3</h3>
+                        <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Lower Body</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Chân - Mông - Bụng</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1574673139737-c19efb364408?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Barbell Back Squat</p><span class="rep-pill">3 set x 6-10</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Leg Press</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Barbell RDL</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1598575435261-42385301f13a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Leg Extension</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1591948971359-994503738562?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Leg Curl</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1544216717-3bbf52512659?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Standing Calf Raise</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1571019613576-2b22c76fd94b?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Decline Crunch</p><span class="rep-pill">4 set x 20</span></div></div>
+                    </div>
+                </div>
+
+                <!-- THỨ 4 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 4</h3>
+                        <span class="px-3 py-1 bg-cyan-100 text-cyan-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Push Day</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Vai - Ngực trên - Tay sau</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-sm">DB Lateral Raise</p><span class="rep-pill">4 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1532029837206-326e7456ca62?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Front Raise</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1519315530759-3903194ece39?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Rear Delt Raise</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Incline Close Grip DB</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1530605663936-3c3b8801995a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Machine Fly</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1583454110551-21f2fa227325?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">High Pulley Overhead</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://img.icons8.com/ios-filled/100/2563eb/dumbbell.png" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Tricep Kickback</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                    </div>
+                </div>
+
+                <!-- THỨ 5 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 5</h3>
+                        <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Pull Day</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Lưng - Tay trước</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Pull up / Chin up</p><span class="rep-pill">4 set x Max</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Lat Pulldown</p><span class="rep-pill">3 set x 8-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1544033527-b192daee1f5b?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Seated Cable Row</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Straight Arm Pulldown</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1581009146145-b5ef03a7403f?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">EZ-Barbell Curl</p><span class="rep-pill">3 set x 10-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Hammer Curl</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://img.icons8.com/ios-filled/100/2563eb/dumbbell.png" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Standing Cable Crunch</p><span class="rep-pill">4 set x 20</span></div></div>
+                    </div>
+                </div>
+
+                <!-- THỨ 6 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 6</h3>
+                        <span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Variation</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Chân - Mông Biến Thể</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Front / Hack Squat</p><span class="rep-pill">3 set x 8-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Lunge</p><span class="rep-pill">3 set x 10-12/bên</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">DB Sumo Squat</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Hip Abduction Machine</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1591948971359-994503738562?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Seated Calf Raise</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                    </div>
+                </div>
+
+                <!-- THỨ 7 -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 p-6 hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl tracking-tight">THỨ 7</h3>
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-bold uppercase tracking-widest">Hypertrophy</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 mb-2 tracking-widest uppercase">Ngực - Vai - Tay (Pump)</p>
+                    <div class="space-y-1">
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Chest Press Machine</p><span class="rep-pill">3 set x 10-12</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1581009146145-b5ef03a7403f?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">High Cable Fly</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1598575435261-42385301f13a?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Dip / Xà kép</p><span class="rep-pill">3 set x 10-15</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Incline Lateral Raise</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Dumbbell Shrugs</p><span class="rep-pill">3 set x 15-20</span></div></div>
+                        <div class="exercise-card"><div class="img-box"><img src="https://images.unsplash.com/photo-1519315530759-3903194ece39?w=150&q=80" class="exercise-img" onerror="handleImgError(this)"></div><div><p class="font-bold text-slate-800 text-xs">Cable Rope Bicep Curl</p><span class="rep-pill">3 set x 12-15</span></div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cardio Rule -->
+            <div class="mt-8 bg-gradient-to-r from-orange-600 to-red-600 rounded-[2.5rem] p-6 text-white shadow-xl flex flex-col md:flex-row items-center gap-6">
+                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl shrink-0"><i class="fa-solid fa-person-running"></i></div>
+                <div>
+                    <h4 class="font-poppins font-bold text-lg uppercase tracking-wide">Quy tắc CARDIO & Nghỉ ngơi</h4>
+                    <p class="text-sm text-white/90 leading-relaxed font-medium">Tập 45-60 phút cường độ thấp vào sáng sớm bụng đói hoặc ngay sau tập tạ. <strong>Nghỉ ngơi hoàn toàn vào Chủ Nhật.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB DINH DƯỠNG ==================== -->
+        <div id="diet" class="tab-content hidden animate-fade-in-up">
+            <!-- Selector -->
+            <div class="flex justify-center gap-2 mb-6 bg-slate-200 p-1 rounded-2xl w-fit mx-auto border border-slate-300 shadow-inner">
+                <button onclick="setWeightRange('50-60')" id="btn-50-60" class="weight-btn px-6 py-2 rounded-xl font-bold text-xs transition-all border border-transparent">50-60kg</button>
+                <button onclick="setWeightRange('60-70')" id="btn-60-70" class="weight-btn active px-6 py-2 rounded-xl font-bold text-xs transition-all border border-transparent">60-70kg</button>
+                <button onclick="setWeightRange('70-80')" id="btn-70-80" class="weight-btn px-4 py-2 rounded-xl font-bold text-xs transition-all border border-transparent">70-80kg</button>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] shadow-xl border border-slate-200 overflow-hidden mb-8">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-900 text-white font-poppins uppercase text-[10px] tracking-widest">
+                            <tr>
+                                <th class="w-24 text-center py-5">Bữa</th>
+                                <th>Thực phẩm</th>
+                                <th class="text-center">KL</th>
+                                <th class="text-center text-cyan-400">Calo</th>
+                                <th class="text-center text-blue-400">Pro</th>
+                                <th class="text-center text-emerald-400">Carb</th>
+                                <th class="text-center text-yellow-400">Fat</th>
+                            </tr>
+                        </thead>
+                        
+                        <!-- BODY 50-60KG -->
+                        <tbody id="tbody-50-60" class="hidden divide-y divide-slate-100">
+                            <tr class="bg-sky-50/50"><td rowspan="3" class="text-center font-bold text-sky-700 bg-sky-100">SÁNG</td><td class="font-semibold">Trứng gà</td><td class="text-center">1 quả</td><td class="text-center">71</td><td class="text-center">5.5</td><td class="text-center">0</td><td class="text-center">5</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Cơm trắng</td><td class="text-center">100g</td><td class="text-center">130</td><td class="text-center">2</td><td class="text-center">28.6</td><td class="text-center">0.2</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Chuối</td><td class="text-center">100g</td><td class="text-center">92</td><td class="text-center">1</td><td class="text-center">22</td><td class="text-center">0</td></tr>
+                            <tr class="bg-emerald-50/50 border-t-2 border-slate-200"><td rowspan="4" class="text-center font-bold text-emerald-700 bg-emerald-100">TRƯA</td><td class="font-semibold">Bò / Trứng</td><td class="text-center">50g+2q</td><td class="text-center">207</td><td class="text-center">22</td><td class="text-center">0</td><td class="text-center">12</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Má đùi gà / Cải bắp</td><td class="text-center">100g+100g</td><td class="text-center">169</td><td class="text-center">19.8</td><td class="text-center">5.3</td><td class="text-center">6.1</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Cơm + Dứa</td><td class="text-center">200g+100g</td><td class="text-center">310</td><td class="text-center">4.5</td><td class="text-center">70.2</td><td class="text-center">0.5</td></tr>
+                            <tr class="bg-orange-50/50 border-t-2 border-slate-200"><td rowspan="3" class="text-center font-bold text-orange-700 bg-orange-100">TỐI</td><td class="font-semibold">Ức gà / Trứng</td><td class="text-center">150g+1q</td><td class="text-center">236</td><td class="text-center">36.5</td><td class="text-center">0</td><td class="text-center">9.8</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Cơm + Muống</td><td class="text-center">200g+100g</td><td class="text-center">285</td><td class="text-center">7.2</td><td class="text-center">59.3</td><td class="text-center">0.6</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Chuối</td><td class="text-center">100g</td><td class="text-center">92</td><td class="text-center">1</td><td class="text-center">22</td><td class="text-center">0</td></tr>
+                        </tbody>
+
+                        <!-- BODY 60-70KG (Mặc định) -->
+                        <tbody id="tbody-60-70" class="divide-y divide-slate-100">
+                            <tr class="bg-sky-50/50"><td rowspan="3" class="text-center font-bold text-sky-700 bg-sky-100">SÁNG</td><td class="font-semibold">Trứng gà</td><td class="text-center">1 quả</td><td class="text-center">71</td><td class="text-center">5.5</td><td class="text-center">0</td><td class="text-center">5</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Cơm trắng</td><td class="text-center">150g</td><td class="text-center">195</td><td class="text-center">3</td><td class="text-center">42.9</td><td class="text-center">0.3</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Chuối</td><td class="text-center">100g</td><td class="text-center">92</td><td class="text-center">1</td><td class="text-center">22</td><td class="text-center">0</td></tr>
+                            <tr class="bg-emerald-50/50 border-t-2 border-slate-200"><td rowspan="3" class="text-center font-bold text-emerald-700 bg-emerald-100">TRƯA</td><td class="font-semibold">Thịt bò / Trứng</td><td class="text-center">100g+2q</td><td class="text-center">273</td><td class="text-center">33</td><td class="text-center">0</td><td class="text-center">14</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Gà + Cải bắp</td><td class="text-center">150g+100g</td><td class="text-center">239</td><td class="text-center">28.8</td><td class="text-center">5.3</td><td class="text-center">9.1</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Cơm + Dứa</td><td class="text-center">250g+100g</td><td class="text-center">375</td><td class="text-center">5.5</td><td class="text-center">84.5</td><td class="text-center">0.6</td></tr>
+                            <tr class="bg-orange-50/50 border-t-2 border-slate-200"><td rowspan="3" class="text-center font-bold text-orange-700 bg-orange-100">TỐI</td><td class="font-semibold">Ức gà / Trứng</td><td class="text-center">200g+2q</td><td class="text-center">362</td><td class="text-center">52.2</td><td class="text-center">0</td><td class="text-center">16.4</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Cơm + Muống</td><td class="text-center">250g+100g</td><td class="text-center">350</td><td class="text-center">8.2</td><td class="text-center">73.6</td><td class="text-center">0.7</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Chuối</td><td class="text-center">100g</td><td class="text-center">92</td><td class="text-center">1</td><td class="text-center">22</td><td class="text-center">0</td></tr>
+                        </tbody>
+
+                        <!-- BODY 70-80KG -->
+                        <tbody id="tbody-70-80" class="hidden divide-y divide-slate-100">
+                            <tr class="bg-sky-50/50"><td rowspan="3" class="text-center font-bold text-sky-700 bg-sky-100">SÁNG</td><td class="font-semibold">Trứng gà</td><td class="text-center">2 quả</td><td class="text-center">142</td><td class="text-center">11</td><td class="text-center">0</td><td class="text-center">10</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Cơm trắng</td><td class="text-center">200g</td><td class="text-center">260</td><td class="text-center">4</td><td class="text-center">57.2</td><td class="text-center">0.4</td></tr>
+                            <tr class="bg-sky-50/50"><td class="font-semibold">Chuối</td><td class="text-center">150g</td><td class="text-center">138</td><td class="text-center">1.5</td><td class="text-center">33</td><td class="text-center">0</td></tr>
+                            <tr class="bg-emerald-50/50 border-t-2 border-slate-200"><td rowspan="3" class="text-center font-bold text-emerald-700 bg-emerald-100">TRƯA</td><td class="font-semibold">Thịt bò / Trứng</td><td class="text-center">100g+3q</td><td class="text-center">344</td><td class="text-center">38.5</td><td class="text-center">0</td><td class="text-center">19</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Gà + Cải bắp</td><td class="text-center">200g+100g</td><td class="text-center">309</td><td class="text-center">37.8</td><td class="text-center">5.3</td><td class="text-center">12.1</td></tr>
+                            <tr class="bg-emerald-50/50"><td class="font-semibold">Cơm + Dứa</td><td class="text-center">300g+100g</td><td class="text-center">440</td><td class="text-center">6.5</td><td class="text-center">98.8</td><td class="text-center">0.7</td></tr>
+                            <tr class="bg-orange-50/50 border-t-2 border-slate-200"><td rowspan="3" class="text-center font-bold text-orange-700 bg-orange-100">TỐI</td><td class="font-semibold">Ức gà / Trứng</td><td class="text-center">250g+2q</td><td class="text-center">417</td><td class="text-center">62.5</td><td class="text-center">0</td><td class="text-center">18</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Cơm + Muống</td><td class="text-center">300g+100g</td><td class="text-center">415</td><td class="text-center">9.2</td><td class="text-center">87.9</td><td class="text-center">0.8</td></tr>
+                            <tr class="bg-orange-50/50"><td class="font-semibold">Chuối</td><td class="text-center">150g</td><td class="text-center">138</td><td class="text-center">1.5</td><td class="text-center">33</td><td class="text-center">0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NOTES -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-200">
+                    <h4 class="font-poppins font-bold text-blue-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-check"></i> Lưu ý sinh viên</h4>
+                    <ul class="text-xs space-y-3 font-medium text-slate-500 leading-relaxed">
+                        <li>• Chỉ dùng: <strong>thịt bò, ức gà, má đùi gà, trứng, rau bắp cải, rau muống.</strong></li>
+                        <li>• Ưu tiên dùng nồi chiên không dầu, hấp, luộc để hạn chế dầu mỡ.</li>
+                        <li>• Dưa leo, bí xanh, táo có thể ăn thêm lúc đói. <strong>Tuyệt đối không dùng đường.</strong></li>
+                        <li>• Chế biến dùng mắm, muối, xì dầu, tương ớt thoải mái để nêm nếm.</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-200">
+                    <h4 class="font-poppins font-bold text-orange-600 mb-4 flex items-center gap-2"><i class="fa-solid fa-apple-whole"></i> Hoa quả thay thế</h4>
+                    <p class="text-xs font-bold text-slate-700 mb-2">Táo, Dứa, Chuối, Xoài, Đu Đủ</p>
+                    <div class="mt-2 p-3 bg-yellow-50 rounded-xl border border-yellow-200">
+                        <p class="text-[10px] text-slate-600 leading-relaxed font-medium italic">Trong dứa chứa <strong>bromelain</strong> giúp tổng hợp protein nhanh, giảm đau khớp và phục hồi cơ bắp.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB VIDEO HUONG DAN ==================== -->
+        <div id="video" class="tab-content hidden animate-fade-in-up">
+            <div class="bg-white rounded-[2.5rem] p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-12 h-12 bg-red-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-play"></i></div>
+                    <div>
+                        <h3 class="font-poppins font-extrabold text-slate-800 text-xl">Thu Vien Video Huong Dan </h3>
+                        <p class="text-xs text-slate-500 font-medium">Click để xem cách thực hiện bài tập đúng chuẩn</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Video Card 1 -->
+                    <div class="video-card">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-red-600 text-2xl border border-slate-200"><i class="fa-brands fa-youtube"></i></div>
+                            <div class="flex-1">
+                                <h4 class="font-poppins font-bold text-slate-800 text-sm">Cách tập Machine Fly</h4>
+                                <p class="text-[10px] text-slate-400 font-medium uppercase tracking-widest mt-1">Ngực - Chest</p>
+                            </div>
+                        </div>
+                        <a href="https://youtube.com/shorts/v3JqNh1dpKI?si=f2QZOM9YbM_cUoLb" target="_blank" class="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold text-center hover:bg-blue-600 transition-colors">XEM VIDEO NGAY <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i></a>
+                    </div>
+
+                    <!-- Placeholder Video 2 -->
+                    <div class="video-card opacity-60">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 text-2xl border border-slate-200"><i class="fa-solid fa-plus"></i></div>
+                            <div class="flex-1">
+                                <h4 class="font-poppins font-bold text-slate-400 text-sm">Cập nhật link mới...</h4>
+                                <p class="text-[10px] text-slate-300 font-medium uppercase tracking-widest mt-1">Đang chờ Coach duyệt</p>
+                            </div>
+                        </div>
+                        <button disabled class="w-full py-3 bg-slate-100 text-slate-300 rounded-xl text-xs font-bold text-center cursor-not-allowed">CHƯA CÓ LINK</button>
+                    </div>
+
+                    <!-- Placeholder Video 3 -->
+                    <div class="video-card opacity-60">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 text-2xl border border-slate-200"><i class="fa-solid fa-plus"></i></div>
+                            <div class="flex-1">
+                                <h4 class="font-poppins font-bold text-slate-400 text-sm">Cập nhật link mới...</h4>
+                                <p class="text-[10px] text-slate-300 font-medium uppercase tracking-widest mt-1">Đang chờ Coach duyệt</p>
+                            </div>
+                        </div>
+                        <button disabled class="w-full py-3 bg-slate-100 text-slate-300 rounded-xl text-xs font-bold text-center cursor-not-allowed">CHƯA CÓ LINK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="text-center mt-12 text-slate-400 text-[10px] pb-12 font-bold uppercase tracking-[0.2em] animate-fade-in-up">
+        &copy; 2026 Coach Sinh Viên - Premium Fitness Solution
+    </footer>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn-modern').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        function setWeightRange(rangeId) {
+            const ranges = ['50-60', '60-70', '70-80'];
+            ranges.forEach(r => {
+                document.getElementById('btn-' + r).classList.remove('active');
+                document.getElementById('tbody-' + r).classList.add('hidden');
+            });
+            document.getElementById('btn-' + rangeId).classList.add('active');
+            document.getElementById('tbody-' + rangeId).classList.remove('hidden');
+        }
+
+        function handleImgError(img) {
+            img.style.padding = '18px';
+            img.style.background = '#eff6ff';
+            img.src = 'https://img.icons8.com/ios-filled/100/2563eb/dumbbell.png';
+            img.onerror = null;
+        }
+    </script>
+</body>
+</html>
